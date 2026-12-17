@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAJUK COLLEGE PHOTOGRAPHY CLUB — Attendance & Daily Learning Log</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter (Sans) & JetBrains Mono (Monospace) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          borderRadius: {
+            none: '0px',
+            xs: '2px',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Strict monochrome editorial scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #888888;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #404040;
+    }
+
+    /* Subtle fade/slide animation for toast and rows */
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-white text-black dark:bg-black dark:text-white font-sans antialiased min-h-screen flex flex-col transition-colors duration-200 selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black">
+
+  <!-- Top Utility Bar -->
+  <div class="border-b border-[#E5E5E5] dark:border-[#262626] text-[11px] font-mono uppercase tracking-wider">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-10 flex items-center justify-between gap-2">
+      <!-- Live Clock & Date -->
+      <div class="flex items-center gap-3 overflow-hidden whitespace-nowrap">
+        <span class="inline-flex items-center gap-1.5 font-semibold">
+          <span class="w-1.5 h-1.5 bg-black dark:bg-white inline-block animate-pulse"></span>
+          <span id="live-date">---</span>
+        </span>
+        <span class="text-[#737373] hidden sm:inline">|</span>
+        <span id="live-time" class="text-[#525252] dark:text-[#A3A3A3] hidden sm:inline">--:--:--</span>
+      </div>
+
+      <!-- Right Utility Actions -->
+      <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+        <!-- Sync Status Badge -->
+        <button
+          id="sync-status-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-2 py-0.5 border border-black dark:border-white bg-black text-white dark:bg-white dark:text-black hover:opacity-80 transition-opacity cursor-pointer"
+          title="Configure Google Sheets Sync"
+        >
+          <span id="sync-dot" class="w-1.5 h-1.5 bg-current border border-current inline-block"></span>
+          <span id="sync-status-text">SHEET SYNC: CONNECTED</span>
+        </button>
+
+        <!-- Monochrome Dark/Light Toggle -->
+        <button
+          id="theme-toggle-btn"
+          type="button"
+          class="px-2 py-0.5 border border-[#E5E5E5] dark:border-[#262626] hover:border-black dark:hover:border-white transition-colors cursor-pointer"
+          aria-label="Toggle Monochrome Theme"
+        >
+          <span id="theme-toggle-label">DARK</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prominent Editorial Header -->
+  <header class="border-b-2 border-black dark:border-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div>
+        <h1 class="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight uppercase leading-none">
+          RAJUK COLLEGE PHOTOGRAPHY CLUB
+        </h1>
+        <p class="mt-2 font-mono text-xs sm:text-sm tracking-[0.2em] uppercase text-[#525252] dark:text-[#A3A3A3]">
+          ATTENDANCE &amp; DAILY LEARNING LOG
+        </p>
+      </div>
+
+      <!-- Direct Google Sheet CTA -->
+      <div class="flex flex-wrap items-center gap-3">
+        <button
+          id="open-settings-btn"
+          type="button"
+          class="px-4 py-2.5 border border-black dark:border-white text-xs font-mono uppercase tracking-wider font-semibold hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors cursor-pointer"
+        >
+          Sync Settings
+        </button>
+        <a
+          href="https://docs.google.com/spreadsheets/d/1DgtL6vWZQGwjvnCd9elrkVOJGBDcZU-2PcY3vNFMWHk/edit?gid=0#gid=0"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-4 py-2.5 bg-black text-white dark:bg-white dark:text-black border border-black dark:border-white text-xs font-mono uppercase tracking-wider font-semibold hover:opacity-85 transition-opacity"
+        >
+          <span>Open Google Sheet</span>
+          <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M7 17L17 7M17 7H7M17 7V17" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12">
+
+    <!-- Section 01: Attendance Submission Form -->
+    <section aria-labelledby="form-heading" class="border-2 border-black dark:border-white">
+      <div class="border-b border-black dark:border-white px-5 py-3.5 flex items-center justify-between bg-[#FAFAFA] dark:bg-[#0A0A0A]">
+        <div class="flex items-center gap-3">
+          <span class="font-mono text-xs font-bold px-1.5 py-0.5 bg-black text-white dark:bg-white dark:text-black">01</span>
+          <h2 id="form-heading" class="text-sm font-bold uppercase tracking-widest">
+            Log Daily Attendance
+          </h2>
+        </div>
+        <span class="font-mono text-[11px] uppercase text-[#737373] hidden sm:inline">All Fields Required</span>
+      </div>
+
+      <form id="attendance-form" class="p-5 sm:p-8 space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Full Name -->
+          <div class="space-y-2">
+            <label for="full-name" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#525252] dark:text-[#A3A3A3]">
+              Full Name <span class="text-black dark:text-white">*</span>
+            </label>
+            <input
+              id="full-name"
+              name="name"
+              type="text"
+              required
+              placeholder="e.g., Tanvir Ahmed"
+              class="w-full px-3.5 py-3 bg-white dark:bg-black border border-black dark:border-white text-sm placeholder:text-[#A3A3A3] dark:placeholder:text-[#525252] focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white rounded-none transition-shadow"
+            />
+          </div>
+
+          <!-- Club / Student ID -->
+          <div class="space-y-2">
+            <label for="student-id" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#525252] dark:text-[#A3A3A3]">
+              Club / Student ID <span class="text-black dark:text-white">*</span>
+            </label>
+            <input
+              id="student-id"
+              name="id"
+              type="text"
+              required
+              placeholder="e.g., RCPC-2026-042"
+              class="w-full px-3.5 py-3 bg-white dark:bg-black border border-black dark:border-white font-mono text-sm placeholder:text-[#A3A3A3] dark:placeholder:text-[#525252] focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white rounded-none transition-shadow uppercase"
+            />
+          </div>
+
+          <!-- Role Dropdown -->
+          <div class="space-y-2">
+            <label for="role-select" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#525252] dark:text-[#A3A3A3]">
+              Role <span class="text-black dark:text-white">*</span>
+            </label>
+            <div class="relative">
+              <select
+                id="role-select"
+                name="role"
+                required
+                class="w-full px-3.5 py-3 bg-white dark:bg-black border border-black dark:border-white text-sm focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white rounded-none appearance-none cursor-pointer pr-10"
+              >
+                <option value="Member">Member</option>
+                <option value="Junior Executive">Junior Executive</option>
+                <option value="Executive">Executive</option>
+                <option value="Senior Photographer">Senior Photographer</option>
+                <option value="Videographer">Videographer</option>
+                <option value="Editor">Editor</option>
+                <option value="Volunteer">Volunteer</option>
+                <option value="Moderator">Moderator</option>
+                <option value="Other">Other (Specify below)</option>
+              </select>
+              <svg class="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </div>
+            <!-- Custom Role Input (shown only when "Other" is selected) -->
+            <div id="custom-role-wrapper" class="hidden pt-2">
+              <input
+                id="custom-role-input"
+                type="text"
+                placeholder="Type your custom role..."
+                class="w-full px-3.5 py-2.5 bg-white dark:bg-black border border-dashed border-black dark:border-white text-sm placeholder:text-[#A3A3A3] dark:placeholder:text-[#525252] focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white rounded-none"
+              />
+            </div>
+          </div>
+
+          <!-- Date -->
+          <div class="space-y-2">
+            <label for="attendance-date" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#525252] dark:text-[#A3A3A3]">
+              Session Date <span class="text-black dark:text-white">*</span>
+            </label>
+            <input
+              id="attendance-date"
+              name="date"
+              type="date"
+              required
+              class="w-full px-3.5 py-3 bg-white dark:bg-black border border-black dark:border-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white rounded-none"
+            />
+          </div>
+        </div>
+
+        <!-- What did you learn today? -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="learned-text" class="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#525252] dark:text-[#A3A3A3]">
+              What did you learn today? <span class="text-black dark:text-white">*</span>
+            </label>
+            <span id="char-count" class="font-mono text-[10px] text-[#737373]">0 chars</span>
+          </div>
+          <textarea
+            id="learned-text"
+            name="learned"
+            rows="4"
+            required
+            placeholder="Describe the techniques, camera settings, lighting, or club session takeaways you learned today..."
+            class="w-full px-3.5 py-3 bg-white dark:bg-black border border-black dark:border-white text-sm placeholder:text-[#A3A3A3] dark:placeholder:text-[#525252] focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white rounded-none resize-y"
+          ></textarea>
+        </div>
+
+        <!-- Submit Row -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-[#E5E5E5] dark:border-[#262626]">
+          <p class="font-mono text-[11px] text-[#737373] leading-relaxed">
+            Entries are saved locally immediately and forwarded to your Google Sheet if Web App Sync is connected.
+          </p>
+          <button
+            id="submit-btn"
+            type="submit"
+            class="w-full sm:w-auto px-8 py-3.5 bg-black text-white dark:bg-white dark:text-black font-mono text-xs font-bold uppercase tracking-[0.18em] border-2 border-black dark:border-white hover:bg-white hover:text-black dark:hover:bg-black dark:hover:text-white transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            RECORD ATTENDANCE
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Section 02: Attendance Log Table & Controls -->
+    <section aria-labelledby="log-heading" class="space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b-2 border-black dark:border-white pb-4">
+        <div class="flex items-center gap-3">
+          <span class="font-mono text-xs font-bold px-1.5 py-0.5 bg-black text-white dark:bg-white dark:text-black">02</span>
+          <h2 id="log-heading" class="text-sm font-bold uppercase tracking-widest">
+            Recent Logs
+          </h2>
+          <span class="font-mono text-[11px] px-2 py-0.5 border border-black dark:border-white ml-2">
+            TOTAL ENTRIES: <strong id="total-entries-count">0</strong>
+          </span>
+        </div>
+
+        <!-- Filter & Actions -->
+        <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Filter by name, ID, or role..."
+            class="flex-1 sm:w-64 px-3 py-2 bg-white dark:bg-black border border-black dark:border-white font-mono text-xs placeholder:text-[#A3A3A3] dark:placeholder:text-[#525252] focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-white rounded-none"
+          />
+          <button
+            id="export-csv-btn"
+            type="button"
+            class="px-3.5 py-2 border border-black dark:border-white font-mono text-[11px] font-bold uppercase tracking-wider hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-colors cursor-pointer"
+          >
+            EXPORT CSV
+          </button>
+          <button
+            id="clear-log-btn"
+            type="button"
+            class="px-3.5 py-2 border border-[#E5E5E5] dark:border-[#262626] text-[#737373] hover:border-black hover:text-black dark:hover:border-white dark:hover:text-white font-mono text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
+          >
+            CLEAR LOCAL LOG
+          </button>
+        </div>
+      </div>
+
+      <!-- Responsive Table Container -->
+      <div class="border border-black dark:border-white overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[680px]">
+          <thead>
+            <tr class="border-b-2 border-black dark:border-white bg-[#FAFAFA] dark:bg-[#0A0A0A] font-mono text-[11px] uppercase tracking-wider">
+              <th class="py-3 px-4 w-40">Date / Time</th>
+              <th class="py-3 px-4 w-36">ID</th>
+              <th class="py-3 px-4 w-44">Name</th>
+              <th class="py-3 px-4 w-36">Role</th>
+              <th class="py-3 px-4">What Was Learned</th>
+              <th class="py-3 px-4 w-24 text-center">Sync</th>
+            </tr>
+          </thead>
+          <tbody id="logs-tbody" class="divide-y divide-[#E5E5E5] dark:divide-[#262626] text-sm">
+            <!-- Dynamically populated by JavaScript -->
+          </tbody>
+        </table>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden py-14 px-6 text-center space-y-2">
+          <p class="font-mono text-xs uppercase tracking-widest text-[#737373]">No attendance entries recorded yet.</p>
+          <p class="text-xs text-[#A3A3A3] dark:text-[#525252]">Use the form above to log the first entry for today's session.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimalist Footer -->
+  <footer class="border-t border-[#E5E5E5] dark:border-[#262626] mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[#737373]">
+      <span>&copy; 2026 RAJUK COLLEGE PHOTOGRAPHY CLUB</span>
+      <span>MONOCHROME ATTENDANCE ARCHIVE</span>
+    </div>
+  </footer>
+
+  <!-- Sheet Sync Settings Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-[1px]" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="w-full max-w-2xl bg-white dark:bg-black border-2 border-black dark:border-white max-h-[90vh] overflow-y-auto">
+      <div class="border-b-2 border-black dark:border-white px-5 py-4 flex items-center justify-between">
+        <h3 id="modal-title" class="font-mono text-xs font-bold uppercase tracking-[0.2em]">
+          Google Sheet Sync Settings
+        </h3>
+        <button id="close-settings-btn" type="button" class="font-mono text-xs px-2 py-1 border border-black dark:border-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black cursor-pointer">
+          ESC / CLOSE
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-6">
+        <!-- Target Sheet Info -->
+        <div class="p-3.5 border border-[#E5E5E5] dark:border-[#262626] bg-[#FAFAFA] dark:bg-[#0A0A0A] space-y-1">
+          <div class="font-mono text-[10px] uppercase tracking-wider text-[#737373]">Target Spreadsheet</div>
+          <a
+            href="https://docs.google.com/spreadsheets/d/1DgtL6vWZQGwjvnCd9elrkVOJGBDcZU-2PcY3vNFMWHk/edit?gid=0#gid=0"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-mono text-xs underline break-all hover:opacity-70"
+          >
+            https://docs.google.com/spreadsheets/d/1DgtL6vWZQGwjvnCd9elrkVOJGBDcZU-2PcY3vNFMWHk/edit?gid=0#gid=0
+          </a>
+        </div>
+
+        <!-- Web App URL Input -->
+        <div class="space-y-2">
+          <label for="script-url-input" class="block font-mono text-[11px] font-bold uppercase tracking-wider">
+            Google Apps Script Web App URL
+          </label>
+          <input
+            id="script-url-input"
+            type="url"
+            placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+            class="w-full px-3.5 py-2.5 bg-white dark:bg-black border border-black dark:border-white font-mono text-xs focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white rounded-none"
+          />
+          <p class="text-[11px] text-[#737373]">
+            Stored locally in your browser. Leave blank if you only want to save logs locally and export CSV.
+          </p>
+        </div>
+
+        <!-- Setup Instructions & Copyable Script -->
+        <div class="space-y-2.5 border-t border-[#E5E5E5] dark:border-[#262626] pt-5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[11px] font-bold uppercase tracking-wider">How to connect in 60 seconds</span>
+            <button
+              id="copy-script-btn"
+              type="button"
+              class="font-mono text-[10px] font-bold uppercase px-2.5 py-1 border border-black dark:border-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black cursor-pointer"
+            >
+              Copy Script
+            </button>
+          </div>
+          <ol class="text-xs text-[#525252] dark:text-[#A3A3A3] list-decimal list-inside space-y-1">
+            <li>Open your Google Sheet above, then click <strong>Extensions &rarr; Apps Script</strong>.</li>
+            <li>Replace any code in the editor with the snippet below and click <strong>Save</strong>.</li>
+            <li>Click <strong>Deploy &rarr; New deployment</strong> &rarr; choose <strong>Web app</strong>.</li>
+            <li>Set <em>Execute as</em> to <strong>Me</strong> and <em>Who has access</em> to <strong>Anyone</strong>.</li>
+            <li>Click <strong>Deploy</strong>, authorize, and paste the generated Web App URL above.</li>
+          </ol>
+          <pre id="apps-script-code" class="p-3 bg-[#FAFAFA] dark:bg-[#0A0A0A] border border-[#E5E5E5] dark:border-[#262626] font-mono text-[11px] overflow-x-auto leading-relaxed">function doPost(e) {
+  var sheet = SpreadsheetApp.openById('1DgtL6vWZQGwjvnCd9elrkVOJGBDcZU-2PcY3vNFMWHk').getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['Timestamp', 'Date', 'ID', 'Name', 'Role', 'What Was Learned']);
+  }
+  sheet.appendRow([data.timestamp, data.date, data.id, data.name, data.role, data.learned]);
+  return ContentService.createTextOutput(JSON.stringify({ status: 'success' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button
+            id="remove-script-btn"
+            type="button"
+            class="px-4 py-2 border border-[#E5E5E5] dark:border-[#262626] font-mono text-xs uppercase text-[#737373] hover:text-black hover:border-black dark:hover:text-white dark:hover:border-white cursor-pointer"
+          >
+            Disconnect
+          </button>
+          <button
+            id="save-settings-btn"
+            type="button"
+            class="px-6 py-2 bg-black text-white dark:bg-white dark:text-black border border-black dark:border-white font-mono text-xs font-bold uppercase tracking-wider hover:opacity-85 cursor-pointer"
+          >
+            Save Settings
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Clear Modal (No browser confirm/alert) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-sm bg-white dark:bg-black border-2 border-black dark:border-white p-6 space-y-5">
+      <h3 class="font-mono text-xs font-bold uppercase tracking-widest">Confirm Clear Local Log</h3>
+      <p class="text-xs text-[#525252] dark:text-[#A3A3A3] leading-relaxed">
+        This will permanently remove all locally stored attendance records from this browser. Records already synced to your Google Sheet will not be affected.
+      </p>
+      <div class="flex items-center justify-end gap-3">
+        <button id="cancel-clear-btn" type="button" class="px-4 py-2 border border-black dark:border-white font-mono text-xs uppercase cursor-pointer hover:opacity-70">
+          Cancel
+        </button>
+        <button id="confirm-clear-btn" type="button" class="px-4 py-2 bg-black text-white dark:bg-white dark:text-black font-mono text-xs font-bold uppercase cursor-pointer hover:opacity-85">
+          Clear All
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-black text-white dark:bg-white dark:text-black border-2 border-black dark:border-white px-4 py-3 font-mono text-xs uppercase tracking-wider shadow-lg animate-slide-up">
+    <div class="flex items-center gap-2.5">
+      <span id="toast-indicator" class="w-2 h-2 bg-white dark:bg-black inline-block shrink-0"></span>
+      <span id="toast-message">Attendance Recorded</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Hardcoded Google Apps Script Web App URL & Target Sheet URL
+      const HARDCODED_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzew4TdatcLTNA4IobZt0K_TccIXneUbbxzeAjb1LNtwuavcdwjC6l1-APZRx9QhTeN/exec';
+      const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1DgtL6vWZQGwjvnCd9elrkVOJGBDcZU-2PcY3vNFMWHk/edit?gid=0#gid=0';
+
+      // Storage Keys
+      const STORAGE_KEYS = {
+        LOGS: 'rcpc_attendance_logs_v1',
+        SCRIPT_URL: 'rcpc_sheet_script_url_v1',
+        THEME: 'rcpc_monochrome_theme_v1'
+      };
+
+      // In-memory fallback for sandboxed iframes where localStorage may throw
+      const memoryFallback = {};
+
+      function safeGetStorage(key) {
+        try {
+          return localStorage.getItem(key);
+        } catch (err) {
+          return Object.prototype.hasOwnProperty.call(memoryFallback, key) ? memoryFallback[key] : null;
+        }
+      }
+
+      function safeSetStorage(key, value) {
+        memoryFallback[key] = value;
+        try {
+          localStorage.setItem(key, value);
+        } catch (err) {
+          // Silently ignore storage restrictions in sandboxed iframes
+        }
+      }
+
+      function safeRemoveStorage(key) {
+        delete memoryFallback[key];
+        try {
+          localStorage.removeItem(key);
+        } catch (err) {
+          // Silently ignore storage restrictions in sandboxed iframes
+        }
+      }
+
+      // Utility: Escape HTML to prevent XSS in table rendering
+      function escapeHtml(value) {
+        return String(value ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // DOM References
+      const els = {
+        liveDate: document.getElementById('live-date'),
+        liveTime: document.getElementById('live-time'),
+        syncStatusBtn: document.getElementById('sync-status-btn'),
+        syncDot: document.getElementById('sync-dot'),
+        syncStatusText: document.getElementById('sync-status-text'),
+        themeToggleBtn: document.getElementById('theme-toggle-btn'),
+        themeToggleLabel: document.getElementById('theme-toggle-label'),
+        openSettingsBtn: document.getElementById('open-settings-btn'),
+        closeSettingsBtn: document.getElementById('close-settings-btn'),
+        settingsModal: document.getElementById('settings-modal'),
+        scriptUrlInput: document.getElementById('script-url-input'),
+        saveSettingsBtn: document.getElementById('save-settings-btn'),
+        removeScriptBtn: document.getElementById('remove-script-btn'),
+        copyScriptBtn: document.getElementById('copy-script-btn'),
+        appsScriptCode: document.getElementById('apps-script-code'),
+        form: document.getElementById('attendance-form'),
+        fullName: document.getElementById('full-name'),
+        studentId: document.getElementById('student-id'),
+        roleSelect: document.getElementById('role-select'),
+        customRoleWrapper: document.getElementById('custom-role-wrapper'),
+        customRoleInput: document.getElementById('custom-role-input'),
+        attendanceDate: document.getElementById('attendance-date'),
+        learnedText: document.getElementById('learned-text'),
+        charCount: document.getElementById('char-count'),
+        submitBtn: document.getElementById('submit-btn'),
+        searchInput: document.getElementById('search-input'),
+        totalEntriesCount: document.getElementById('total-entries-count'),
+        logsTbody: document.getElementById('logs-tbody'),
+        emptyState: document.getElementById('empty-state'),
+        exportCsvBtn: document.getElementById('export-csv-btn'),
+        clearLogBtn: document.getElementById('clear-log-btn'),
+        confirmModal: document.getElementById('confirm-modal'),
+        cancelClearBtn: document.getElementById('cancel-clear-btn'),
+        confirmClearBtn: document.getElementById('confirm-clear-btn'),
+        toast: document.getElementById('toast'),
+        toastMessage: document.getElementById('toast-message'),
+      };
+
+      let toastTimer = null;
+
+      // Utility: Safe JSON Load
+      function loadLogs() {
+        try {
+          const raw = safeGetStorage(STORAGE_KEYS.LOGS);
+          return raw ? JSON.parse(raw) : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveLogs(logs) {
+        try {
+          safeSetStorage(STORAGE_KEYS.LOGS, JSON.stringify(logs));
+        } catch (err) {
+          showToast('Storage full — please export CSV.');
+        }
+      }
+
+      function getScriptUrl() {
+        const stored = (safeGetStorage(STORAGE_KEYS.SCRIPT_URL) || '').trim();
+        return stored || HARDCODED_SCRIPT_URL;
+      }
+
+      // Live Monochrome Clock & Date
+      function updateClock() {
+        const now = new Date();
+        els.liveDate.textContent = now.toLocaleDateString('en-GB', {
+          weekday: 'short',
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        }).toUpperCase();
+        els.liveTime.textContent = now.toLocaleTimeString('en-GB', {
+          hour12: false,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        });
+      }
+
+      // Set Default Date Input to Today (local timezone)
+      function setDefaultDate() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        els.attendanceDate.value = `${year}-${month}-${day}`;
+      }
+
+      // Toast Notification
+      function showToast(message) {
+        els.toastMessage.textContent = message;
+        els.toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.add('hidden');
+        }, 3800);
+      }
+
+      // Update Sync Status Badge in Header
+      function updateSyncBadge() {
+        const url = getScriptUrl();
+        if (url) {
+          els.syncStatusText.textContent = 'SHEET SYNC: CONNECTED';
+          els.syncDot.classList.remove('bg-transparent');
+          els.syncDot.classList.add('bg-current');
+        } else {
+          els.syncStatusText.textContent = 'SHEET SYNC: SETUP REQUIRED';
+          els.syncDot.classList.add('bg-transparent');
+          els.syncDot.classList.remove('bg-current');
+        }
+      }
+
+      // Theme Toggle (Strict Monochrome Light / Dark)
+      function applyTheme(mode) {
+        if (mode === 'dark') {
+          document.documentElement.classList.add('dark');
+          els.themeToggleLabel.textContent = 'LIGHT';
+        } else {
+          document.documentElement.classList.remove('dark');
+          els.themeToggleLabel.textContent = 'DARK';
+        }
+        safeSetStorage(STORAGE_KEYS.THEME, mode);
+      }
+
+      // Render Attendance Log Table
+      function renderLogs() {
+        const logs = loadLogs();
+        const query = els.searchInput.value.trim().toLowerCase();
+
+        const filtered = query
+          ? logs.filter((entry) =>
+              entry.name.toLowerCase().includes(query) ||
+              entry.id.toLowerCase().includes(query) ||
+              entry.role.toLowerCase().includes(query) ||
+              entry.learned.toLowerCase().includes(query)
+            )
+          : logs;
+
+        els.totalEntriesCount.textContent = logs.length;
+
+        if (filtered.length === 0) {
+          els.logsTbody.innerHTML = '';
+          els.emptyState.classList.remove('hidden');
+          return;
+        }
+
+        els.emptyState.classList.add('hidden');
+
+        els.logsTbody.innerHTML = filtered
+          .map((entry) => {
+            const syncLabel = entry.synced ? 'SYNCED' : 'LOCAL';
+            const syncBadgeClass = entry.synced
+              ? 'bg-black text-white dark:bg-white dark:text-black'
+              : 'border border-black dark:border-white text-[#525252] dark:text-[#A3A3A3]';
+
+            return `
+              <tr class="hover:bg-[#FAFAFA] dark:hover:bg-[#111111] transition-colors align-top">
+                <td class="py-3.5 px-4 font-mono text-xs whitespace-nowrap">
+                  <div class="font-semibold">${escapeHtml(entry.date)}</div>
+                  <div class="text-[10px] text-[#737373] mt-0.5">${escapeHtml(entry.timeDisplay || '')}</div>
+                </td>
+                <td class="py-3.5 px-4 font-mono text-xs font-bold whitespace-nowrap uppercase">
+                  ${escapeHtml(entry.id)}
+                </td>
+                <td class="py-3.5 px-4 font-semibold text-sm">
+                  ${escapeHtml(entry.name)}
+                </td>
+                <td class="py-3.5 px-4 text-xs">
+                  <span class="inline-block px-2 py-0.5 border border-[#E5E5E5] dark:border-[#262626] font-mono text-[10px] uppercase tracking-wider">
+                    ${escapeHtml(entry.role)}
+                  </span>
+                </td>
+                <td class="py-3.5 px-4 text-xs leading-relaxed text-[#262626] dark:text-[#D4D4D4] whitespace-pre-wrap">
+                  ${escapeHtml(entry.learned)}
+                </td>
+                <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                  <span class="inline-block px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase ${syncBadgeClass}">
+                    ${syncLabel}
+                  </span>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      // Role "Other" Toggle
+      els.roleSelect.addEventListener('change', () => {
+        if (els.roleSelect.value === 'Other') {
+          els.customRoleWrapper.classList.remove('hidden');
+          els.customRoleInput.required = true;
+          els.customRoleInput.focus();
+        } else {
+          els.customRoleWrapper.classList.add('hidden');
+          els.customRoleInput.required = false;
+          els.customRoleInput.value = '';
+        }
+      });
+
+      // Live character counter for learning textarea
+      els.learnedText.addEventListener('input', () => {
+        els.charCount.textContent = `${els.learnedText.value.length} chars`;
+      });
+
+      // Form Submission
+      els.form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const name = els.fullName.value.trim();
+        const id = els.studentId.value.trim().toUpperCase();
+        const role = els.roleSelect.value === 'Other'
+          ? els.customRoleInput.value.trim()
+          : els.roleSelect.value;
+        const date = els.attendanceDate.value;
+        const learned = els.learnedText.value.trim();
+
+        if (!name || !id || !role || !date || !learned) {
+          showToast('Please fill in all required fields.');
+          return;
+        }
+
+        const now = new Date();
+        const record = {
+          timestamp: now.toISOString(),
+          timeDisplay: now.toLocaleTimeString('en-GB', { hour12: false, hour: '2-digit', minute: '2-digit' }),
+          date,
+          name,
+          role,
+          id,
+          learned,
+          synced: false
+        };
+
+        const scriptUrl = getScriptUrl();
+        els.submitBtn.disabled = true;
+        els.submitBtn.textContent = scriptUrl ? 'SYNCING...' : 'SAVING...';
+
+        try {
+          if (scriptUrl) {
+            // Timeout fallback so sandboxed iframes never hang forever on SAVING...
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timeoutPromise = new Promise((_, reject) =>
+              setTimeout(() => {
+                if (controller) controller.abort();
+                reject(new Error('Request timed out'));
+              }, 8000)
+            );
+
+            await Promise.race([
+              fetch(scriptUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                  timestamp: record.timestamp,
+                  date: record.date,
+                  name: record.name,
+                  role: record.role,
+                  id: record.id,
+                  learned: record.learned
+                }),
+                ...(controller ? { signal: controller.signal } : {})
+              }),
+              timeoutPromise
+            ]);
+            record.synced = true;
+          }
+        } catch (err) {
+          record.synced = false;
+        } finally {
+          // Always save locally, update table, reset form, and re-enable button
+          const logs = loadLogs();
+          logs.unshift(record);
+          saveLogs(logs);
+          renderLogs();
+
+          els.form.reset();
+          setDefaultDate();
+          els.customRoleWrapper.classList.add('hidden');
+          els.customRoleInput.required = false;
+          els.charCount.textContent = '0 chars';
+
+          els.submitBtn.disabled = false;
+          els.submitBtn.textContent = 'RECORD ATTENDANCE';
+        }
+
+        if (scriptUrl && record.synced) {
+          showToast('Recorded & synced to Google Sheet.');
+        } else if (scriptUrl && !record.synced) {
+          showToast('Saved locally — Sheet sync timed out.');
+        } else {
+          showToast('Saved locally. Connect Sheet Sync in settings.');
+        }
+      });
+
+      // Search / Filter
+      els.searchInput.addEventListener('input', renderLogs);
+
+      // Export CSV
+      els.exportCsvBtn.addEventListener('click', () => {
+        const logs = loadLogs();
+        if (logs.length === 0) {
+          showToast('No records to export.');
+          return;
+        }
+
+        const headers = ['Timestamp', 'Date', 'ID', 'Name', 'Role', 'What Was Learned', 'Synced'];
+        const csvRows = [headers.join(',')];
+
+        logs.forEach((row) => {
+          const values = [
+            row.timestamp,
+            row.date,
+            row.id,
+            row.name,
+            row.role,
+            row.learned,
+            row.synced ? 'Yes' : 'No'
+          ].map((val) => `"${String(val).replace(/"/g, '""')}"`);
+          csvRows.push(values.join(','));
+        });
+
+        const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `RCPC_Attendance_${els.attendanceDate.value || 'log'}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('CSV exported successfully.');
+      });
+
+      // Settings Modal Controls
+      function openSettings() {
+        els.scriptUrlInput.value = getScriptUrl();
+        els.settingsModal.classList.remove('hidden');
+        els.settingsModal.classList.add('flex');
+      }
+
+      function closeSettings() {
+        els.settingsModal.classList.add('hidden');
+        els.settingsModal.classList.remove('flex');
+      }
+
+      els.openSettingsBtn.addEventListener('click', openSettings);
+      els.syncStatusBtn.addEventListener('click', openSettings);
+      els.closeSettingsBtn.addEventListener('click', closeSettings);
+      els.settingsModal.addEventListener('click', (e) => {
+        if (e.target === els.settingsModal) closeSettings();
+      });
+
+      els.saveSettingsBtn.addEventListener('click', () => {
+        const val = els.scriptUrlInput.value.trim();
+        if (val) {
+          safeSetStorage(STORAGE_KEYS.SCRIPT_URL, val);
+          showToast('Sheet Sync URL saved.');
+        } else {
+          safeRemoveStorage(STORAGE_KEYS.SCRIPT_URL);
+          showToast('Reverted to default Sheet Sync URL.');
+        }
+        updateSyncBadge();
+        closeSettings();
+      });
+
+      els.removeScriptBtn.addEventListener('click', () => {
+        safeRemoveStorage(STORAGE_KEYS.SCRIPT_URL);
+        els.scriptUrlInput.value = HARDCODED_SCRIPT_URL;
+        updateSyncBadge();
+        showToast('Reverted to hardcoded Sheet Sync URL.');
+      });
+
+      // Copy Apps Script Snippet
+      els.copyScriptBtn.addEventListener('click', () => {
+        const text = els.appsScriptCode.textContent;
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Apps Script copied to clipboard.');
+        } catch (err) {
+          showToast('Copy failed — select and copy manually.');
+        }
+        document.body.removeChild(textarea);
+      });
+
+      // Clear Local Log Modal Controls
+      els.clearLogBtn.addEventListener('click', () => {
+        if (loadLogs().length === 0) {
+          showToast('Local log is already empty.');
+          return;
+        }
+        els.confirmModal.classList.remove('hidden');
+        els.confirmModal.classList.add('flex');
+      });
+
+      els.cancelClearBtn.addEventListener('click', () => {
+        els.confirmModal.classList.add('hidden');
+        els.confirmModal.classList.remove('flex');
+      });
+
+      els.confirmClearBtn.addEventListener('click', () => {
+        safeRemoveStorage(STORAGE_KEYS.LOGS);
+        renderLogs();
+        els.confirmModal.classList.add('hidden');
+        els.confirmModal.classList.remove('flex');
+        showToast('Local log cleared.');
+      });
+
+      // ESC key closes modals
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeSettings();
+          els.confirmModal.classList.add('hidden');
+          els.confirmModal.classList.remove('flex');
+        }
+      });
+
+      // Theme Toggle Click
+      els.themeToggleBtn.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.contains('dark');
+        applyTheme(isDark ? 'light' : 'dark');
+      });
+
+      // Initialize App
+      const savedTheme = safeGetStorage(STORAGE_KEYS.THEME) || 'light';
+      applyTheme(savedTheme);
+      setDefaultDate();
+      updateClock();
+      setInterval(updateClock, 1000);
+      updateSyncBadge();
+      renderLogs();
+    })();
+  </script>
+</body>
+</html>
